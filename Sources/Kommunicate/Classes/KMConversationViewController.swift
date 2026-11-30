@@ -26,7 +26,7 @@ open class KMConversationViewController: KMChatConversationViewController, KMUpd
     var currentMessage = KMCoreMessage()
     var delayInterval = 0
     private var isWaitingQueueFetching: Bool = false
-    private var awayMessageCache: (key: String, data: [String: Any]?)?
+    private var awayMessageCache: (key: String, requestID: UUID, data: [String: Any]?)?
 
     enum LocalizationKey {
         static let online = "online"
@@ -490,8 +490,10 @@ open class KMConversationViewController: KMChatConversationViewController, KMUpd
 
     func messageStatusAndFetchBotType() {
         if isClosedConversation {
+            awayMessageCache = nil
             conversationAssignedToDialogflowBot()
         } else if viewModel.isWaitingQueueConversation, let teamID = viewModel.assignedTeamId, let conversationID = viewModel.channelKey {
+            awayMessageCache = nil
             // Guard against multiple waiting queue calls
             guard !isWaitingQueueFetching else { return }
             isWaitingQueueFetching = true
@@ -526,19 +528,25 @@ open class KMConversationViewController: KMChatConversationViewController, KMUpd
                 }
                 return
             }
-            awayMessageCache = (cacheKey, nil)
+            let requestID = UUID()
+            awayMessageCache = (cacheKey, requestID, nil)
             conversationService.awayMessageFor(applicationKey: applicationKey, groupId: channelKey, completion: { [weak self] result in
                 DispatchQueue.main.async {
-                    guard let self = self, self.awayMessageCache?.key == cacheKey else { return }
+                    guard let self = self, self.awayMessageCache?.requestID == requestID else { return }
                     switch result {
                     case let .success(awayMessageData):
-                        self.awayMessageCache = (cacheKey, awayMessageData)
+                        self.awayMessageCache = (cacheKey, requestID, awayMessageData)
                         guard self.applyAwayMessage(awayMessageData) else { return }
                         /// Fetch the bot type
                         self.conversationAssignedToDialogflowBot()
                     case let .failure(error):
                         print("Message status error: \(error)")
-                        self.awayMessageCache = error is DataLoader.LoadingError ? nil : (cacheKey, [:])
+                        switch error as? APIError {
+                        case .jsonConversion?, .messageNotPresent?:
+                            self.awayMessageCache = (cacheKey, requestID, [:])
+                        default:
+                            self.awayMessageCache = nil
+                        }
                         self.isAwayMessageViewHidden = true
                         /// Fetch the bot type
                         self.conversationAssignedToDialogflowBot()
