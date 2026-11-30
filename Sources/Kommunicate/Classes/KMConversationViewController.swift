@@ -557,13 +557,12 @@ open class KMConversationViewController: KMChatConversationViewController, KMUpd
     }
 
     private func awayMessageCacheKey(channelKey: NSNumber) -> String {
-        let (assignee, channel) = conversationDetail.conversationAssignee(groupId: channelKey, userId: viewModel.contactId)
+        let (assignee, _) = conversationDetail.conversationAssignee(groupId: channelKey, userId: viewModel.contactId)
         return [
             channelKey.stringValue,
             assignee?.userId ?? "",
             String(assignee?.connected ?? false),
-            assignee?.status?.stringValue ?? "",
-            channel?.metadata?[AL_CHANNEL_CONVERSATION_STATUS] as? String ?? ""
+            assignee?.status?.stringValue ?? ""
         ].joined(separator: "|")
     }
 
