@@ -16,12 +16,12 @@ let package = Package(
         .package(
                 name: "KommunicateChatUI-iOS-SDK",
                 url: "https://github.com/Kommunicate-io/KommunicateChatUI-iOS-SDK.git",
-                from: "1.5.7"
+                from: "1.5.8"
             ),
             .package(
                 name: "KommunicateCore-iOS-SDK",
                 url: "https://github.com/Kommunicate-io/KommunicateCore-iOS-SDK.git",
-                from: "1.3.3"
+                from: "1.3.4"
             ),
     ],
     targets: [
