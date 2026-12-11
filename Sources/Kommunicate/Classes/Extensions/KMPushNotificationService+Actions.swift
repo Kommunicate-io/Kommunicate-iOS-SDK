@@ -38,13 +38,12 @@ public extension ALPushNotificationService {
             var updatedCategories = categories.filter { $0.identifier != chatMessageCategory }
             updatedCategories.insert(category)
             center.setNotificationCategories(updatedCategories)
-            // TODO: Remove debug log.
-            NSLog("[KMNotificationAction] Registered categories: %@", updatedCategories.map { $0.identifier }.description)
         }
     }
 
     /// Handles the Reply and Mark as read actions from `userNotificationCenter(_:didReceive:withCompletionHandler:)`.
     /// Reply sends the message; both actions then mark the conversation read and remove its delivered notifications.
+    /// If the reply can't be sent, the conversation isn't marked read and its notifications stay, so the user can reply again.
     /// - Parameters:
     ///   - response: The notification response.
     ///   - metadata: Metadata to add to the reply message.
@@ -56,10 +55,6 @@ public extension ALPushNotificationService {
         completion: @escaping () -> Void
     ) -> Bool {
         let actionIdentifier = response.actionIdentifier
-        // TODO: Remove debug log.
-        let content = response.notification.request.content
-        NSLog("[KMNotificationAction] Action: %@, category: '%@', aps: %@",
-              actionIdentifier, content.categoryIdentifier, String(describing: content.userInfo["aps"]))
         guard actionIdentifier == NotificationActionIdentifier.reply || actionIdentifier == NotificationActionIdentifier.markAsRead,
               let groupId = groupId(fromPayload: response.notification.request.content.userInfo)
         else {
@@ -67,18 +62,21 @@ public extension ALPushNotificationService {
         }
 
         // Keeps the app running in the background until the action is complete.
+        // Runs on the main queue only, and at most once: when the background time expires or the action completes, whichever is first.
         var backgroundTask = UIBackgroundTaskIdentifier.invalid
-        let endBackgroundTask = {
-            guard backgroundTask != .invalid else { return }
-            UIApplication.shared.endBackgroundTask(backgroundTask)
-            backgroundTask = .invalid
-        }
-        backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "KMNotificationAction", expirationHandler: endBackgroundTask)
-        let finish = {
-            DispatchQueue.main.async {
-                endBackgroundTask()
-                completion()
+        var isFinished = false
+        let finishOnMain = {
+            guard !isFinished else { return }
+            isFinished = true
+            if backgroundTask != .invalid {
+                UIApplication.shared.endBackgroundTask(backgroundTask)
+                backgroundTask = .invalid
             }
+            completion()
+        }
+        backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "KMNotificationAction", expirationHandler: finishOnMain)
+        let finish = {
+            DispatchQueue.main.async(execute: finishOnMain)
         }
         let markAsRead = {
             KMCoreChannelService.sharedInstance().markConversation(asRead: groupId) { _, _ in
@@ -106,6 +104,8 @@ public extension ALPushNotificationService {
         KMCoreMessageService.sharedInstance().sendMessages(message) { _, error in
             if let error = error {
                 print("Unable to send notification reply: \(error)")
+                finish()
+                return
             }
             markAsRead()
         }
