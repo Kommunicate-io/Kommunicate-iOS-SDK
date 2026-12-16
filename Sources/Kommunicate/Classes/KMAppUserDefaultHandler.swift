@@ -56,6 +56,25 @@ class KMAppUserDefaultHandler: NSObject {
         }
     }
     
+    var notificationTone: String? {
+        set {
+            userDefaultSuite.set(newValue, forKey: Key.NotificationTone)
+        }
+        get {
+            return userDefaultSuite.string(forKey: Key.NotificationTone)
+        }
+    }
+
+    var notificationVolume: Double {
+        set {
+            userDefaultSuite.set(newValue, forKey: Key.NotificationVolume)
+        }
+        get {
+            guard userDefaultSuite.object(forKey: Key.NotificationVolume) != nil else { return 1 }
+            return userDefaultSuite.double(forKey: Key.NotificationVolume)
+        }
+    }
+
     private let userDefaultSuite: UserDefaults
 
     init(userDefaultSuite: UserDefaults) {
@@ -94,5 +113,7 @@ private extension KMAppUserDefaultHandler {
         static let CSATRatingBase = "CSAT_RATTING_BASE"
         static let BotTypingIndicatorInterval = "BOT_TYPING_INDICATOR_INTERVAL"
         static let CurrentActivatedPlan = "KM_CURRENT_ACTIVATED_PLAN"
+        static let NotificationTone = "KM_NOTIFICATION_TONE"
+        static let NotificationVolume = "KM_NOTIFICATION_VOLUME"
     }
 }
