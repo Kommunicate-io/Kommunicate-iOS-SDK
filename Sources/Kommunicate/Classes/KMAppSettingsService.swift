@@ -82,6 +82,8 @@ class KMAppSettingService {
        KMAppUserDefaultHandler.shared.botTypingIndicatorInterval = chatWidget.botTypingIndicatorInterval ?? 0
        KMAppUserDefaultHandler.shared.csatRatingBase = chatWidget.csatRatingBase ?? 3
        KMCoreUserDefaultsHandler.setVoiceChatEnabled(chatWidget.voiceChat ?? false)
+       KMAppUserDefaultHandler.shared.notificationTone = chatWidget.notificationTone
+       KMAppUserDefaultHandler.shared.notificationVolume = chatWidget.notificationVolume?.value ?? 1
        
        let defaultPrimaryColor = UIColor.background(.primary).toHexString()
        let primaryColor = chatWidget.primaryColor ?? defaultPrimaryColor

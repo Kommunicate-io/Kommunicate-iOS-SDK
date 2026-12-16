@@ -45,6 +45,7 @@ public class KMPushNotificationHandler: Localizable {
                 case NSNumber(value: APP_STATE_ACTIVE.rawValue):
                     guard !pushNotificationHelper.isNotificationForActiveThread(notificationData) else { return }
 
+                    KMNotificationTonePlayer.shared.playNewMessageTone()
                     ALUtilityClass.thirdDisplayNotificationTS(message, andForContactId: nil, withGroupId: notificationData.groupId, completionHandler: {
                         _ in
                         weakSelf.launchIndividualChatWith(notificationData: notificationData)
