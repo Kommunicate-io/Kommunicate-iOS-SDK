@@ -41,10 +41,11 @@ class AwayMessageView: UIView, Localizable {
         label.font = UIFont.systemFont(ofSize: 15)
         label.textAlignment = .natural
         label.textColor = Style.textColor
-        label.numberOfLines = 3
+        label.numberOfLines = 4
         // The notice has a fixed height, so long messages shrink a little instead of being cut off.
         label.adjustsFontSizeToFitWidth = true
         label.minimumScaleFactor = 0.8
+        label.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
         label.accessibilityIdentifier = "awayMessageLabel"
         return label
     }()
