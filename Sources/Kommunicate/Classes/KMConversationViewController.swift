@@ -170,7 +170,6 @@ open class KMConversationViewController: KMChatConversationViewController, KMUpd
     override open func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         awayMessageView.accessibilityIdentifier = "awayMessageView"
-        awayMessageView.drawDottedLines()
         charLimitView.drawDottedLines()
     }
 
