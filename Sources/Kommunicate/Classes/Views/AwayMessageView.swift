@@ -24,7 +24,7 @@ class AwayMessageView: UIView, Localizable {
     }
 
     enum Padding {
-        static let vertical: CGFloat = 8.0
+        static let vertical: CGFloat = 14.0
         static let leading: CGFloat = 20.0
         static let trailing: CGFloat = 20.0
     }
@@ -38,7 +38,7 @@ class AwayMessageView: UIView, Localizable {
 
     private let messageLabel: UILabel = {
         let label = UILabel()
-        label.font = UIFont.systemFont(ofSize: 15)
+        label.font = UIFont.systemFont(ofSize: 16)
         label.textAlignment = .natural
         label.textColor = Style.textColor
         label.numberOfLines = 4
