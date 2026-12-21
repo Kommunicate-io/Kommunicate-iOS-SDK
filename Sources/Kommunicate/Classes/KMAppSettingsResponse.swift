@@ -53,11 +53,28 @@ struct ChatWidgetResponse: Decodable {
     let disableChatWidget: Bool?
     let botTypingIndicatorInterval: Int?
     let voiceChat: Bool?
+    let notificationTone: String?
+    let notificationVolume: KMLenientDouble?
 }
 
 extension ChatWidgetResponse {
     var isSpeechToTextEnabled: Bool {
         return voiceInput ?? speechToText ?? false
+    }
+}
+
+struct KMLenientDouble: Decodable {
+    let value: Double?
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        if let number = try? container.decode(Double.self) {
+            value = number
+        } else if let string = try? container.decode(String.self) {
+            value = Double(string.trimmingCharacters(in: .whitespacesAndNewlines))
+        } else {
+            value = nil
+        }
     }
 }
 
