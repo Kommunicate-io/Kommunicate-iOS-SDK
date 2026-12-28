@@ -143,3 +143,4 @@ HomeWelcomeHello = "Hello";
 HomeWelcomeHeadline = "How can we help you?";
 HomeViewConversations = "View conversations";
 HomeNewsEmpty = "No news available right now.";
+waitingQueueMessage = "You are currently %@ in the queue. Average wait time for a customer is 10 minutes.";

@@ -9,7 +9,8 @@ import Foundation
 import KommunicateChatUI_iOS_SDK
 import UIKit
 
-/// A view to show away message. It has message label and dotted line view.
+/// The notice above the chat bar for away messages, the waiting-queue position and email collection.
+/// Tinted background with an accent line along its bottom edge, where it meets the chat bar.
 class AwayMessageView: UIView, Localizable {
     enum LocalizedText {
         private static let filename = Kommunicate.defaultConfiguration.localizedStringFileName
@@ -23,38 +24,36 @@ class AwayMessageView: UIView, Localizable {
     }
 
     enum Padding {
-        enum DottedLineView {
-            static let leading: CGFloat = 12.0
-            static let trailing: CGFloat = 23.0
-        }
+        static let vertical: CGFloat = 14.0
+        static let leading: CGFloat = 20.0
+        static let trailing: CGFloat = 20.0
+    }
 
-        enum MessageLabel {
-            static let top: CGFloat = 5.0
-            static let leading: CGFloat = 20.0
-            static let trailing: CGFloat = 20.0
-        }
-        
-        enum EmailMessageLabel {
-            static let top: CGFloat = 8.0
-            static let leading: CGFloat = 20.0
-            static let trailing: CGFloat = 20.0
-        }
+    private enum Style {
+        static let backgroundColor = UIColor.kmDynamicColor(light: UIColor(netHex: 0xF3F3F8), dark: UIColor(netHex: 0x2C2C2E))
+        static let textColor = UIColor.kmDynamicColor(light: UIColor(netHex: 0x313131), dark: UIColor(netHex: 0xE5E5EA))
+        static let accentLineColor = UIColor(netHex: 0x5553B7)
+        static let accentLineHeight: CGFloat = 1.0
     }
 
     private let messageLabel: UILabel = {
         let label = UILabel()
-        label.font = UIFont(name: "HelveticaNeue-Light", size: 14)
-        label.textAlignment = .center
-        label.textColor = .kmDynamicColor(light: UIColor(netHex: 0x676262), dark: .lightGray)
+        label.font = UIFont.systemFont(ofSize: 16)
+        label.textAlignment = .natural
+        label.textColor = Style.textColor
         label.numberOfLines = 4
+        // The notice has a fixed height, so long messages shrink a little instead of being cut off.
+        label.adjustsFontSizeToFitWidth = true
+        label.minimumScaleFactor = 0.8
+        label.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
         label.accessibilityIdentifier = "awayMessageLabel"
         return label
     }()
 
     private let emailMessageLabel: UILabel = {
         let label = UILabel()
-        label.font = UIFont(name: "HelveticaNeue-Light", size: 16)
-        label.textColor = .kmDynamicColor(light: UIColor(netHex: 0x676262), dark: .lightGray)
+        label.font = UIFont.systemFont(ofSize: 15)
+        label.textColor = Style.textColor
         label.numberOfLines = 1
         
         let attachment = NSTextAttachment()
@@ -65,23 +64,17 @@ class AwayMessageView: UIView, Localizable {
         completeText.append(attachmentString)
         completeText.append(NSAttributedString(string: "  " + LocalizedText.CollectEmailMessageOnAwayMode))
         label.attributedText = completeText
-        label.textColor = .kmDynamicColor(light: UIColor(netHex: 0x676262), dark: .lightGray)
+        label.textColor = Style.textColor
         label.accessibilityIdentifier = "emailMessageLabel"
         return label
     }()
 
-    private let dottedLineView = UIView()
-    private let dottedLayer: CAShapeLayer = {
-        let shapeLayer = CAShapeLayer()
-        shapeLayer.strokeColor = UIColor(netHex: 0xBEBBBB).cgColor
-        shapeLayer.lineWidth = 0
-        shapeLayer.lineDashPattern = [5, 5]
-        shapeLayer.path = CGMutablePath()
-        return shapeLayer
+    private let accentLineView: UIView = {
+        let view = UIView()
+        view.backgroundColor = Style.accentLineColor
+        view.isHidden = true
+        return view
     }()
-
-    private let dottedLineViewHeight: CGFloat = 1.0
-    private lazy var dottedLineHeightAnchor = dottedLineView.heightAnchor.constraint(equalToConstant: 0)
 
     func switchToEmailUI(emailUIEnabled: Bool) {
         messageLabel.isHidden = emailUIEnabled
@@ -110,9 +103,10 @@ class AwayMessageView: UIView, Localizable {
     }
 
     private func setupViews() {
-        addViewsForAutolayout(views: [dottedLineView, messageLabel, emailMessageLabel])
-        dottedLineView.layer.addSublayer(dottedLayer)
-        dottedLineHeightAnchor.isActive = true
+        backgroundColor = Style.backgroundColor
+        // The chat screen collapses this view to zero height when it's hidden.
+        clipsToBounds = true
+        addViewsForAutolayout(views: [messageLabel, emailMessageLabel, accentLineView])
         addConstraints()
         messageLabel.isHidden = false
         emailMessageLabel.isHidden = true
@@ -128,39 +122,30 @@ class AwayMessageView: UIView, Localizable {
         messageLabel.text = String(format: LocalizedText.WaitingQueueMessage, "#" + String(count))
     }
 
-    func drawDottedLines() {
-        guard dottedLineView.frame.width > 0 else { return }
-        let startPoint = CGPoint(x: dottedLineView.frame.origin.x, y: 0)
-        let endPoint = CGPoint(x: dottedLineView.frame.width, y: 0)
-        let path = CGMutablePath()
-        path.addLines(between: [startPoint, endPoint])
-        dottedLayer.path = path
-    }
-
     func showMessage(_ flag: Bool) {
-        dottedLineHeightAnchor.constant = flag ? dottedLineViewHeight : 0
-        dottedLayer.lineWidth = flag ? dottedLineViewHeight : 0
+        accentLineView.isHidden = !flag
     }
 
     private func addConstraints() {
-        dottedLineView.layout {
-            $0.top == topAnchor
-            $0.leading == leadingAnchor + Padding.DottedLineView.leading
-            $0.trailing == trailingAnchor - Padding.DottedLineView.trailing
-        }
-        
-        messageLabel.layout {
-            $0.bottom == bottomAnchor
-            $0.top == dottedLineView.bottomAnchor + Padding.MessageLabel.top
-            $0.leading == leadingAnchor + Padding.MessageLabel.leading
-            $0.trailing == trailingAnchor - Padding.MessageLabel.trailing
-        }
-        
-        emailMessageLabel.layout {
-            $0.bottom == bottomAnchor
-            $0.top == dottedLineView.bottomAnchor + Padding.EmailMessageLabel.top
-            $0.leading == leadingAnchor + Padding.EmailMessageLabel.leading
-            $0.trailing == trailingAnchor - Padding.EmailMessageLabel.trailing
+        NSLayoutConstraint.activate([
+            accentLineView.leadingAnchor.constraint(equalTo: leadingAnchor),
+            accentLineView.trailingAnchor.constraint(equalTo: trailingAnchor),
+            accentLineView.bottomAnchor.constraint(equalTo: bottomAnchor),
+            accentLineView.heightAnchor.constraint(equalToConstant: Style.accentLineHeight)
+        ])
+        for label in [messageLabel, emailMessageLabel] {
+            // Vertical padding gives way when the view is collapsed to zero height.
+            let top = label.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: Padding.vertical)
+            let bottom = label.bottomAnchor.constraint(lessThanOrEqualTo: accentLineView.topAnchor, constant: -Padding.vertical)
+            top.priority = .defaultHigh
+            bottom.priority = .defaultHigh
+            NSLayoutConstraint.activate([
+                label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Padding.leading),
+                label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Padding.trailing),
+                label.centerYAnchor.constraint(equalTo: centerYAnchor, constant: -Style.accentLineHeight / 2),
+                top,
+                bottom
+            ])
         }
     }
 }

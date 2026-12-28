@@ -84,7 +84,7 @@ open class KMConversationViewController: KMChatConversationViewController, KMUpd
     }
     var isConversationAssignedToDialogflowCXBot = false
 
-    let awayMessageheight = 80.0
+    let awayMessageheight = 100.0
 
     private var converastionNavBarItemToken: NotificationToken?
     private var channelMetadataUpdateToken: NotificationToken?
@@ -170,7 +170,6 @@ open class KMConversationViewController: KMChatConversationViewController, KMUpd
     override open func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         awayMessageView.accessibilityIdentifier = "awayMessageView"
-        awayMessageView.drawDottedLines()
         charLimitView.drawDottedLines()
     }
 
